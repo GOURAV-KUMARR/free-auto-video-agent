@@ -3,5 +3,5 @@ requests
 Pillow
 python-dotenv
 pynacl
-moviepy
+moviepy==1.0.3
 numpy
