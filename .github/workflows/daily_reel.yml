@@ -36,7 +36,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg imagemagick
           # Configure ImageMagick security policy for TextClip
-          sudo sed -i 's/none/read,write/g' /etc/ImageMagick-6/policy.xml
+          sudo find /etc -name 'policy.xml' -exec sed -i 's/none/read,write/g' {} + || true
 
       - name: Install Python Dependencies
         run: pip install -r requirements.txt
