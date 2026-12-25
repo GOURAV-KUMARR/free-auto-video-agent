@@ -1,0 +1,63 @@
+name: Daily Reel Pipeline
+
+on:
+  schedule:
+    - cron: '0 4 * * *' # Daily at 4 AM UTC
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: 'Manual topic for the Reel'
+        required: false
+        default: ''
+      publish_mode:
+        description: 'Publish Mode'
+        required: true
+        default: 'instagram_api'
+        type: choice
+        options:
+          - instagram_api
+          - local_only
+
+jobs:
+  build-and-run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install System Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg imagemagick
+          # Configure ImageMagick security policy for TextClip
+          sudo sed -i 's/none/read,write/g' /etc/ImageMagick-6/policy.xml
+
+      - name: Install Python Dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Pipeline
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          MEDIA_HOST_REPO: ${{ secrets.MEDIA_HOST_REPO }}
+          MEDIA_HOST_TOKEN: ${{ secrets.MEDIA_HOST_TOKEN }}
+          GH_PAT: ${{ secrets.GH_PAT }}
+          PUBLISH_MODE: ${{ github.event.inputs.publish_mode || 'instagram_api' }}
+        run: python -m src.main --topic "${{ github.event.inputs.topic }}"
+
+      - name: Commit History
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/history.json
+          git commit -m "chore: update topic history [skip ci]" || echo "No changes to commit"
+          git push
