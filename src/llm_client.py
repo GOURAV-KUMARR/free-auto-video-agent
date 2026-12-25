@@ -75,7 +75,7 @@ class LLMClient:
         url = "https://api.groq.com/openai/v1/chat/completions"
         headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
         payload = {
-            "model": "llama-3.3-70b-versatile",
+            "model": "llama-3.1-8b-instant",
             "messages": [{"role": "user", "content": prompt}],
             "response_format": {"type": "json_object"}
         }
@@ -84,7 +84,7 @@ class LLMClient:
         return json.loads(resp.json()['choices'][0]['message']['content'])
 
     def _call_gemini(self, prompt: str, api_key: str) -> Dict:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"responseMimeType": "application/json"}
@@ -102,7 +102,7 @@ class LLMClient:
             "Content-Type": "application/json"
         }
         payload = {
-            "model": "meta-llama/llama-3.3-70b-instruct:free",
+            "model": "openrouter/free",
             "messages": [{"role": "user", "content": prompt}],
             "response_format": {"type": "json_object"}
         }

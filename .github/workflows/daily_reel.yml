@@ -61,3 +61,11 @@ jobs:
           git add data/history.json
           git commit -m "chore: update topic history [skip ci]" || echo "No changes to commit"
           git push
+
+      - name: Upload Generated Reel
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: generated-reel
+          path: data/*.mp4
+          if-no-files-found: ignore
